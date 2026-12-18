@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GhostCrawl | Threat Intelligence Console</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="ghost">◉</div><div><div class="brand-name">GHOSTCRAWL</div><div class="brand-sub">INTELLIGENCE CONSOLE</div></div></div>
+  <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+    <button class="active" data-view="overview"><span class="nav-icon">⌂</span><span>Overview</span></button>
+    <button data-view="findings"><span class="nav-icon">⌕</span><span>Findings</span></button>
+    <button data-view="sources"><span class="nav-icon">◎</span><span>Sources</span></button>
+    <button data-view="terminal"><span class="nav-icon">›_</span><span>Terminal</span></button>
+  </nav></div>
+  <div><div class="nav-label">MANAGEMENT</div><nav class="nav">
+    <button data-view="reports"><span class="nav-icon">▤</span><span>Reports</span></button>
+    <button data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+  </nav></div>
+  <div class="side-bottom system-card">
+    <div class="sys-title">SYSTEM STATUS</div>
+    <div><span class="status-dot" id="sysDot"></span><span class="sys-line" id="sysText">Connecting…</span></div>
+    <div class="small mt7" id="sysCollector">Collector: —</div>
+    <div class="small" id="sysScan">Last scan: —</div>
+  </div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><div class="eyebrow">SECURITY OPERATIONS / <span id="crumb">OVERVIEW</span></div><h1 class="page-title" id="pageTitle">Threat intelligence overview</h1></div>
+    <div class="top-actions"><span class="pill"><span class="status-dot"></span>LOCAL DEV</span><button class="button" id="scanBtn" type="button">＋ Run CISA KEV scan</button></div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="view active" id="overview">
+    <div class="grid metrics">
+      <div class="card"><div class="metric-top">SOURCES READY <span class="metric-icon">◎</span></div><div class="metric-value" id="mSources">–</div><div class="metric-foot" id="mSourcesFoot">Collectors implemented</div></div>
+      <div class="card"><div class="metric-top">NEW IN 24H <span class="metric-icon">⌕</span></div><div class="metric-value" id="mNew">–</div><div class="metric-foot">First seen by GhostCrawl</div></div>
+      <div class="card"><div class="metric-top">NEEDS REVIEW <span class="metric-icon">⚑</span></div><div class="metric-value" id="mReview">–</div><div class="metric-foot" id="mReviewFoot">Human verification required</div></div>
+      <div class="card"><div class="metric-top">TOTAL FINDINGS <span class="metric-icon">⌁</span></div><div class="metric-value" id="mTotal">–</div><div class="metric-foot">Stored in local database</div></div>
+    </div>
+    <div class="grid middle">
+      <div class="card"><div class="card-head"><div><div class="card-title">Collector activity</div><div class="card-sub">Output of the most recent scan</div></div><span class="tag review" id="scanTag">IDLE</span></div>
+        <div class="terminal"><div class="terminal-head"><span id="overviewTermTitle">ghostcrawl://collector</span><span>UTF-8</span></div><div class="term-body" id="overviewTerm"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><div><div class="card-title">Sources</div><div class="card-sub">Ready = collector implemented</div></div><span class="small" id="srcTotal"></span></div>
+        <div class="source-list" id="overviewSources"></div>
+      </div>
+    </div>
+    <div class="grid bottom">
+      <div class="card"><div class="card-head"><div><div class="card-title">Latest findings</div><div class="card-sub">Newest by publication date</div></div><button class="button secondary" data-goto="findings" type="button">View all →</button></div>
+        <div class="table-wrap"><table><thead><tr><th>FINDING</th><th>TYPE</th><th>SEVERITY</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+      </div>
+      <div class="card"><div class="card-head"><div><div class="card-title">Activity</div><div class="card-sub">Recent system events</div></div></div><div class="feed" id="activityFeed"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="findings"><div class="card">
+    <div class="card-head"><div><div class="card-title">Intelligence findings</div><div class="card-sub">Severity is a provisional review priority, not a verdict</div></div></div>
+    <div class="filters">
+      <input class="search" id="searchInput" type="search" placeholder="Search CVE, vendor, product…" autocomplete="off" aria-label="Search findings">
+      <select class="filter" id="severityFilter" aria-label="Severity"><option value="">All severities</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <select class="filter" id="statusFilter" aria-label="Status"><option value="">All statuses</option><option>Needs review</option><option>Verified</option><option>Archived</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>FINDING</th><th>TYPE</th><th>SOURCE</th><th>SEVERITY</th><th>STATUS</th><th>ADDED</th></tr></thead><tbody id="allRows"></tbody></table></div>
+    <div class="pager"><span class="small" id="pageInfo"></span><span class="top-actions"><button class="button secondary" id="prevBtn" type="button">← Prev</button><button class="button secondary" id="nextBtn" type="button">Next →</button></span></div>
+  </div></section>
+
+  <section class="view" id="sources">
+    <div class="grid metrics">
+      <div class="card"><div class="metric-top">REGISTERED</div><div class="metric-value" id="sTotal">–</div><div class="metric-foot">In the source registry</div></div>
+      <div class="card"><div class="metric-top">READY</div><div class="metric-value" id="sReady">–</div><div class="metric-foot">Collector implemented</div></div>
+      <div class="card"><div class="metric-top">POLICY</div><div class="metric-value sm good">PUBLIC ONLY</div><div class="metric-foot">Published feeds / APIs</div></div>
+      <div class="card"><div class="metric-top">COLLECTION MODE</div><div class="metric-value sm">MANUAL</div><div class="metric-foot">Scheduler comes later</div></div>
+    </div>
+    <div class="card"><div class="card-head"><div><div class="card-title">Source registry</div><div class="card-sub">Sources are consumed through their published feeds or APIs</div></div></div><div class="source-list" id="sourceRegistry"></div></div>
+  </section>
+
+  <section class="view" id="terminal"><div class="card"><div class="card-head"><div><div class="card-title">GhostCrawl terminal</div><div class="card-sub">Read-only view of scan output · no commands are executed here</div></div><span class="tag review">READ-ONLY</span></div>
+    <div class="terminal tall"><div class="terminal-head"><span>ghostcrawl://local-console</span><span>LAST SCAN</span></div><div class="term-body" id="terminalBox"></div></div>
+  </div></section>
+
+  <section class="view" id="reports"><div class="card"><div class="card-head"><div><div class="card-title">Investigation reports</div><div class="card-sub">Evidence-led reports for analyst review</div></div><button class="button" id="reportBtn" type="button">＋ New report draft</button></div><div class="empty">Report generation is planned for a later version.<br>Reports will include source URLs, collection timestamps, evidence hashes and analyst notes.</div></div></section>
+
+  <section class="view" id="settings"><div class="grid bottom"><div class="card"><div class="card-title">Collection safeguards</div><div class="source-list mt15">
+    <div class="source"><div class="source-mark">✓</div><div class="source-info"><div class="source-name">Public and authorised sources only</div><div class="source-desc">Respect source terms, access controls and robots policies.</div></div></div>
+    <div class="source"><div class="source-mark">✓</div><div class="source-info"><div class="source-name">Data minimisation</div><div class="source-desc">Collect only information needed for a defined security purpose.</div></div></div>
+    <div class="source"><div class="source-mark">✓</div><div class="source-info"><div class="source-name">Human verification</div><div class="source-desc">Treat allegations and identity links as unverified until corroborated.</div></div></div>
+    <div class="source"><div class="source-mark">✓</div><div class="source-info"><div class="source-name">Evidence integrity</div><div class="source-desc">Every finding stores the source record and its SHA-256 hash.</div></div></div>
+  </div></div><div class="card"><div class="card-title">Application configuration</div>
+    <p class="small">Version</p><div id="cfgVersion">–</div>
+    <p class="small mt18">Environment</p><div id="cfgEnv">–</div>
+    <p class="small mt18">Authentication</p><div>None (localhost only). Planned before any non-local use.</div>
+    <p class="small mt18">API documentation</p><div><a class="links-a" href="/docs" target="_blank" rel="noopener">/docs</a></div>
+  </div></div></section>
+
+  <div class="footer"><span>GHOSTCRAWL // CYBER THREAT INTELLIGENCE</span><span id="footerVer">LOCAL BUILD</span></div>
+</main>
+</div>
+
+<dialog class="detail" id="detail" aria-labelledby="detailTitle"><div class="detail-body" id="detailBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>
